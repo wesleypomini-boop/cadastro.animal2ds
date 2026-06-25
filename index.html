@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cadastro de Animais — Felinos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #FAF7F2;
+      --sand:    #EDE8DF;
+      --fur:     #C4A882;
+      --paw:     #7A5C3E;
+      --night:   #1E1A15;
+      --muted:   #6B6259;
+      --accent:  #D4875A;
+    }
+
+    body {
+      background: var(--cream);
+      color: var(--night);
+      font-family: 'Inter', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--night);
+      color: var(--cream);
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--fur), var(--accent), var(--fur));
+    }
+    .header-paw {
+      font-size: 2.8rem;
+      display: block;
+      margin-bottom: 0.5rem;
+      animation: sway 3s ease-in-out infinite;
+    }
+    @keyframes sway {
+      0%,100% { transform: rotate(-5deg); }
+      50%      { transform: rotate(5deg); }
+    }
+    header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    header p {
+      margin-top: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--fur);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ── Layout ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 620px) { main { grid-template-columns: 1fr; } }
+
+    /* ── Card ── */
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid var(--sand);
+      padding: 2rem;
+      box-shadow: 0 2px 12px rgba(30,26,21,.06);
+      grid-column: 1 / -1;
+    }
+    .card.half { grid-column: auto; }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--paw);
+      margin-bottom: 1.4rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid var(--sand);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* ── Form ── */
+    .field { margin-bottom: 1.1rem; }
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    input, select {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border: 1.5px solid var(--sand);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      background: var(--cream);
+      color: var(--night);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--fur);
+      box-shadow: 0 0 0 3px rgba(196,168,130,.18);
+    }
+
+    .btn-row { display: flex; gap: 0.8rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      padding: 0.65rem 1.4rem;
+      transition: opacity .15s, transform .1s;
+    }
+    button:active { transform: scale(.97); }
+    .btn-primary { background: var(--paw); color: #fff; }
+    .btn-primary:hover { opacity: .88; }
+    .btn-secondary { background: var(--sand); color: var(--paw); }
+    .btn-secondary:hover { opacity: .75; }
+
+    /* ── Output box ── */
+    .output-box {
+      background: var(--night);
+      color: #e8ddd0;
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      font-size: 0.88rem;
+      line-height: 1.8;
+      min-height: 90px;
+      white-space: pre-wrap;
+      font-family: 'Inter', sans-serif;
+    }
+    .output-box em { color: var(--fur); font-style: normal; }
+    .output-box strong { color: var(--accent); }
+
+    /* ── Lista ── */
+    #lista-animais { list-style: none; }
+    #lista-animais li {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.75rem 0;
+      border-bottom: 1px solid var(--sand);
+      font-size: 0.92rem;
+      animation: fadeIn .35s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+    #lista-animais li:last-child { border-bottom: none; }
+    .animal-icon { font-size: 1.4rem; flex-shrink: 0; }
+    .animal-info strong { display: block; font-weight: 500; }
+    .animal-info span { font-size: 0.78rem; color: var(--muted); }
+    .empty-msg { color: var(--muted); font-size: 0.88rem; text-align: center; padding: 1.2rem 0; }
+
+    /* ── Console JS ── */
+    #console-log {
+      background: #111;
+      color: #7de8a0;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.8rem;
+      line-height: 1.7;
+      min-height: 110px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .log-line { opacity: 0; animation: fadeIn .3s ease forwards; }
+    .log-comment { color: #5a8a6e; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="header-paw">🐱</span>
+  <h1>Sistema de Cadastro de Animais</h1>
+  <p>Herança de classes em JavaScript — Gato</p>
+</header>
+
+<main>
+
+  <!-- Formulário de cadastro -->
+  <div class="card half">
+    <div class="card-title">🐾 Cadastrar Animal</div>
+
+    <div class="field">
+      <label>Nome</label>
+      <input id="inp-nome" type="text" placeholder="Ex: Mia, Simba, Luna…"/>
+    </div>
+    <div class="field">
+      <label>Espécie</label>
+      <select id="inp-especie">
+        <option value="Gato">🐱 Gato</option>
+        <option value="Cachorro">🐶 Cachorro</option>
+        <option value="Coelho">🐰 Coelho</option>
+        <option value="Hamster">🐹 Hamster</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Idade (anos)</label>
+      <input id="inp-idade" type="number" min="0" max="30" placeholder="Ex: 2"/>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" onclick="cadastrar()">Adicionar</button>
+      <button class="btn-secondary" onclick="limparConsole()">Limpar console</button>
+    </div>
+  </div>
+
+  <!-- Resultado / apresentar -->
+  <div class="card half">
+    <div class="card-title">📋 Apresentação do Animal</div>
+    <div class="output-box" id="output">
+Cadastre um animal para ver sua apresentação aqui…</div>
+  </div>
+
+  <!-- Console JS -->
+  <div class="card">
+    <div class="card-title">💻 Console JavaScript</div>
+    <div id="console-log">
+      <div class="log-line log-comment">// Saídas dos métodos apresentar() e ronronar() / latir()</div>
+    </div>
+  </div>
+
+  <!-- Lista -->
+  <div class="card">
+    <div class="card-title">🗂️ Animais Cadastrados</div>
+    <ul id="lista-animais">
+      <li><p class="empty-msg">Nenhum animal cadastrado ainda.</p></li>
+    </ul>
+  </div>
+
+</main>
+
+<script>
+/* ══════════════════════════════════════════
+   Classes — Sistema de Herança
+══════════════════════════════════════════ */
+
+class Animal {
+  constructor(nome, especie, idade) {
+    this.nome    = nome;
+    this.especie = especie;
+    this.idade   = idade;
+  }
+
+  apresentar() {
+    return Olá! Meu nome é ${this.nome}. Sou um(a) ${this.especie} e tenho ${this.idade} ano(s).;
+  }
+}
+
+class Gato extends Animal {
+  constructor(nome, idade) {
+    super(nome, 'Gato', idade);
+  }
+
+  ronronar() {
+    return ${this.nome} está ronronando... Purrrr 😻;
+  }
+}
+
+class Cachorro extends Animal {
+  constructor(nome, idade) {
+    super(nome, 'Cachorro', idade);
+  }
+
+  latir() {
+    return ${this.nome} late: Au au! 🐶;
+  }
+}
+
+/* ══════════════════════════════════════════
+   UI helpers
+══════════════════════════════════════════ */
+
+const animaisCadastrados = [];
+
+function logConsole(text) {
+  const div = document.getElementById('console-log');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.textContent = '> ' + text;
+  div.appendChild(line);
+  div.scrollTop = div.scrollHeight;
+}
+
+function limparConsole() {
+  const div = document.getElementById('console-log');
+  div.innerHTML = '<div class="log-line log-comment">// Console limpo</div>';
+}
+
+function emojiPorEspecie(esp) {
+  const map = { Gato:'🐱', Cachorro:'🐶', Coelho:'🐰', Hamster:'🐹' };
+  return map[esp] || '🐾';
+}
+
+function atualizarLista() {
+  const ul = document.getElementById('lista-animais');
+  ul.innerHTML = '';
+  if (animaisCadastrados.length === 0) {
+    ul.innerHTML = '<li><p class="empty-msg">Nenhum animal cadastrado ainda.</p></li>';
+    return;
+  }
+  animaisCadastrados.forEach(a => {
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <span class="animal-icon">${emojiPorEspecie(a.especie)}</span>
+      <div class="animal-info">
+        <strong>${a.nome}</strong>
+        <span>${a.especie} · ${a.idade} ano(s)</span>
+      </div>`;
+    ul.appendChild(li);
+  });
+}
+
+function cadastrar() {
+  const nome   = document.getElementById('inp-nome').value.trim();
+  const especie = document.getElementById('inp-especie').value;
+  const idadeVal = document.getElementById('inp-idade').value;
+
+  if (!nome) { alert('Por favor, insira o nome do animal.'); return; }
+  if (idadeVal === '' || isNaN(idadeVal)) { alert('Por favor, insira uma idade válida.'); return; }
+
+  const idade = parseInt(idadeVal);
+  let animal;
+
+  // Instância com herança correta
+  if (especie === 'Gato')     animal = new Gato(nome, idade);
+  else if (especie === 'Cachorro') animal = new Cachorro(nome, idade);
+  else                             animal = new Animal(nome, especie, idade);
+
+  animaisCadastrados.push(animal);
+
+  // Chama apresentar()
+  const apresentacao = animal.apresentar();
+
+  // Chama método específico
+  let extra = '';
+  if (animal instanceof Gato)     extra = animal.ronronar();
+  else if (animal instanceof Cachorro) extra = animal.latir();
+
+  // Atualiza caixa de output
+  const out = document.getElementById('output');
+  out.innerHTML =
+    <em>apresentar():</em>\n${apresentacao} +
+    (extra ? \n\n<strong>${extra}</strong> : '');
+
+  // Log no console
+  logConsole(apresentacao);
+  if (extra) logConsole(extra);
+
+  atualizarLista();
+
+  // Reset campos
+  document.getElementById('inp-nome').value  = '';
+  document.getElementById('inp-idade').value = '';
+}
+</script>
+</body>
+</html>
